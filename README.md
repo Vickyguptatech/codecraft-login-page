@@ -9,7 +9,7 @@
 <img src="https://github.com/Vickyguptatech.png" width="150" height="150" style="border-radius:50%; border:4px solid #FF5E3A;" alt="Vicky Gupta"/>
 
 ### 👨‍💻 Vicky Gupta
-**Frontend Developer**
+**"Developer & Frontend Explorer 🧭"**
 
 <img src="https://readme-typing-svg.demolab.com/?font=Poppins&size=16&duration=2500&pause=1000&color=9A8F8A&center=true&vCenter=true&width=400&lines=Learning+Frontend+Development;Turning+Ideas+Into+Interfaces;Always+Building+Something+New" alt="Typing SVG" />
 

@@ -40,7 +40,7 @@
 
 ![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white)
 
-](https://instagram.com/vickygupta.official_)
+](https://instagram.com/vickygupta.official_.)
 [
 
 ![GitHub](https://img.shields.io/badge/GitHub-171515?style=for-the-badge&logo=github&logoColor=white)

@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — CodeCraft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange-1:#ff8a3d;
+    --orange-2:#ff5e3a;
+    --orange-3:#e64620;
+    --ink:#2b2320;
+    --ink-dim:#9a8f8a;
+    --card-bg:#ffffff;
+    --field-bg:#f6f1ee;
+    --danger:#e0384a;
+  }
+  *{box-sizing:border-box;}
+  html,body{min-height:100%;margin:0;}
+  body{
+    font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+    background:linear-gradient(135deg, var(--orange-1), var(--orange-2) 55%, var(--orange-3));
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:36px 16px;
+    overflow-x:hidden;
+    color:var(--ink);
+    position:relative;
+  }
+
+  /* decorative floating shapes — cheap (no blur filter), GPU-friendly transform-only animation */
+  .deco{
+    position:absolute;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.35), rgba(255,255,255,0));
+    pointer-events:none;
+    z-index:0;
+    animation: floaty 8s ease-in-out infinite;
+    will-change:transform;
+  }
+  .deco1{ width:180px; height:180px; top:6%; left:-40px; animation-duration:9s; }
+  .deco2{ width:120px; height:120px; bottom:10%; right:-30px; animation-duration:11s; animation-delay:1s; }
+  .deco3{ width:70px; height:70px; top:16%; right:8%; animation-duration:7s; animation-delay:0.5s; }
+  .deco4{ width:46px; height:46px; bottom:20%; left:6%; animation-duration:6.5s; animation-delay:1.4s; }
+  @keyframes floaty{
+    0%,100%{ transform:translateY(0) translateX(0); }
+    50%{ transform:translateY(-18px) translateX(8px); }
+  }
+
+  .brand-top{
+    position:relative;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:24px;
+    color:#fff;
+  }
+  .brand-mark{
+    width:34px;height:34px;
+    border-radius:10px;
+    background:rgba(255,255,255,0.22);
+    border:1px solid rgba(255,255,255,0.4);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Poppins',sans-serif;
+    font-weight:800;
+    font-size:14px;
+    color:#fff;
+  }
+  .brand-name{
+    font-family:'Poppins',sans-serif;
+    font-size:15px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    font-weight:700;
+  }
+
+  .card{
+    position:relative;
+    z-index:2;
+    width:380px;
+    max-width:92vw;
+    background:var(--card-bg);
+    border-radius:24px;
+    padding:38px 32px 30px;
+    box-shadow:0 28px 64px rgba(120,40,10,0.4);
+    animation: surface 0.7s cubic-bezier(.2,.8,.2,1) both;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:5px;
+    background:linear-gradient(90deg, var(--orange-1), var(--orange-2), var(--orange-3));
+  }
+  @keyframes surface{
+    from{ opacity:0; transform:translateY(26px) scale(0.96); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  h1{
+    font-family:'Poppins',sans-serif;
+    font-size:26px;
+    margin:6px 0 2px;
+    font-weight:800;
+    color:var(--ink);
+  }
+  .sub{
+    color:var(--ink-dim);
+    font-size:14px;
+    margin:0 0 26px;
+  }
+
+  .field{ margin-bottom:16px; position:relative; animation: fieldIn 0.5s cubic-bezier(.2,.8,.2,1) both; }
+  .field:nth-of-type(1){ animation-delay:0.08s; }
+  .field:nth-of-type(2){ animation-delay:0.16s; }
+  .field:nth-of-type(3){ animation-delay:0.24s; }
+  .field:nth-of-type(4){ animation-delay:0.32s; }
+  @keyframes fieldIn{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  label{
+    display:block;
+    font-size:12px;
+    color:var(--ink-dim);
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  input[type=email], input[type=password], input[type=text]{
+    width:100%;
+    padding:13px 14px;
+    background:var(--field-bg);
+    border:1.5px solid transparent;
+    border-radius:12px;
+    color:var(--ink);
+    font-size:14px;
+    outline:none;
+    transition:border-color .25s, box-shadow .25s, transform .15s;
+  }
+  input::placeholder{ color:#b3a69f; }
+  input:focus{
+    border-color:var(--orange-2);
+    box-shadow:0 0 0 4px rgba(255,94,58,0.14);
+    transform:translateY(-1px);
+  }
+  input.error{ border-color:var(--danger); }
+  input.error:focus{ box-shadow:0 0 0 4px rgba(224,56,74,0.14); }
+
+  .err-msg{
+    display:block;
+    min-height:15px;
+    font-size:12px;
+    color:var(--danger);
+    margin-top:5px;
+    opacity:0;
+    transform:translateY(-3px);
+    transition:opacity .2s, transform .2s;
+  }
+  .err-msg.show{ opacity:1; transform:translateY(0); }
+
+  .pw-toggle{
+    position:absolute;
+    right:12px;
+    top:34px;
+    background:none;
+    border:none;
+    color:var(--orange-2);
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+    letter-spacing:0.03em;
+  }
+  .pw-toggle:hover{ color:var(--orange-3); }
+
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin:2px 0 22px;
+    font-size:13px;
+  }
+  .remember{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    color:var(--ink-dim);
+    cursor:pointer;
+    user-select:none;
+  }
+  .remember input{
+    width:15px;height:15px;
+    accent-color:var(--orange-2);
+    cursor:pointer;
+  }
+  .row .link-btn, .link-btn{
+    color:var(--orange-2);
+    text-decoration:none;
+    background:none;
+    border:none;
+    font-size:inherit;
+    font-family:inherit;
+    font-weight:600;
+    cursor:pointer;
+    padding:0;
+  }
+  .link-btn:hover{ text-decoration:underline; }
+
+  button.submit{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(120deg, var(--orange-1), var(--orange-3));
+    color:#fff;
+    font-family:'Poppins',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:0.02em;
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+    transition:transform .15s, box-shadow .25s;
+    box-shadow:0 10px 26px rgba(230,70,32,0.35);
+  }
+  button.submit:hover{ transform:translateY(-2px); box-shadow:0 14px 32px rgba(230,70,32,0.45); }
+  button.submit:active{ transform:translateY(0); }
+  button.submit:disabled{ opacity:0.7; cursor:default; transform:none; }
+  button.submit::after{
+    content:"";
+    position:absolute;
+    top:0; left:-60%;
+    width:40%; height:100%;
+    background:linear-gradient(120deg, transparent, rgba(255,255,255,0.5), transparent);
+    transform:skewX(-20deg) translateX(0);
+    animation: shine 3.2s ease-in-out infinite;
+    will-change:transform;
+  }
+  @keyframes shine{
+    0%{ transform:skewX(-20deg) translateX(0); }
+    45%{ transform:skewX(-20deg) translateX(475%); }
+    100%{ transform:skewX(-20deg) translateX(475%); }
+  }
+
+  .spinner{
+    width:16px;height:16px;
+    border:2px solid rgba(255,255,255,0.4);
+    border-top-color:#fff;
+    border-radius:50%;
+    display:none;
+    animation:spin 0.7s linear infinite;
+    margin:0 auto;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  button.submit.loading .btn-label{ display:none; }
+  button.submit.loading .spinner{ display:inline-block; }
+
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:24px 0 16px;
+    color:var(--ink-dim);
+    font-size:12.5px;
+  }
+  .divider::before, .divider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:#ece4df;
+  }
+
+  .social-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:22px;
+  }
+  .social-btn{
+    flex:1 1 calc(50% - 4px);
+    padding:11px 6px;
+    border-radius:10px;
+    border:none;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    text-decoration:none;
+    transition:transform .15s, filter .2s;
+  }
+  .social-btn:hover{ transform:translateY(-2px); filter:brightness(1.05); }
+  .social-btn.ig{ background:linear-gradient(135deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5); color:#fff; }
+  .social-btn.gh{ background:#171515; color:#fff; }
+  .social-btn.pf{ background:#2b2320; color:#fff; }
+  .social-btn.li{ background:#0a66c2; color:#fff; }
+
+  .footer-note{
+    text-align:center;
+    font-size:13px;
+    color:var(--ink-dim);
+  }
+  .footer-note .link-btn{ color:var(--orange-2); font-weight:700; }
+  .footer-note .link-btn:hover{ text-decoration:underline; }
+
+  .founder{
+    position:relative;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:22px;
+    padding:8px 18px 8px 8px;
+    background:rgba(255,255,255,0.18);
+    border:1px solid rgba(255,255,255,0.35);
+    border-radius:999px;
+    box-shadow:0 8px 20px rgba(120,40,10,0.2);
+    animation: surface 0.7s cubic-bezier(.2,.8,.2,1) 0.15s both;
+  }
+  .founder img{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    object-fit:cover;
+    object-position:50% 20%;
+    border:2px solid #fff;
+  }
+  .founder-text{ line-height:1.2; }
+  .founder-role{
+    font-size:10px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:#fff;
+    opacity:0.85;
+  }
+  .founder-name{
+    font-family:'Poppins',sans-serif;
+    font-size:13.5px;
+    font-weight:700;
+    color:#fff;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:26px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:#2b2320;
+    color:#fff;
+    padding:12px 20px;
+    border-radius:10px;
+    font-size:13.5px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .3s, transform .3s;
+    z-index:10;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.ok{ background:#1e7a4a; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="brand-top">
+  <div class="brand-mark">CC</div>
+  <div class="brand-name">CodeCraft</div>
+</div>
+
+<div class="deco deco1"></div>
+<div class="deco deco2"></div>
+<div class="deco deco3"></div>
+<div class="deco deco4"></div>
+
+<form class="card" id="loginForm" novalidate>
+  <h1>Welcome back 👋</h1>
+  <p class="sub">Login to your CodeCraft account</p>
+
+  <div class="field">
+    <label for="email">Email or Phone number</label>
+    <input type="email" id="email" placeholder="you@example.com" autocomplete="username">
+    <span class="err-msg" id="emailErr"></span>
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+    <button type="button" class="pw-toggle" id="pwToggle">SHOW</button>
+    <span class="err-msg" id="passErr"></span>
+  </div>
+
+  <div class="row">
+    <label class="remember">
+      <input type="checkbox" id="remember">
+      Remember me
+    </label>
+    <button type="button" class="link-btn" id="forgotLink">Forgot Password?</button>
+  </div>
+
+  <button type="submit" class="submit" id="submitBtn">
+    <span class="btn-label">Login</span>
+    <span class="spinner"></span>
+  </button>
+
+  <div class="divider">Connect with me</div>
+  <div class="social-row">
+    <a href="https://instagram.com/vickygupta.official_" target="_blank" rel="noopener" class="social-btn ig">Instagram</a>
+    <a href="https://github.com/Vickyguptatech" target="_blank" rel="noopener" class="social-btn gh">GitHub</a>
+    <a href="https://vickyguptatech.github.io/Portfolio-/" target="_blank" rel="noopener" class="social-btn pf">Portfolio</a>
+    <a href="https://www.linkedin.com/in/vicky-kumar-a652363a3" target="_blank" rel="noopener" class="social-btn li">LinkedIn</a>
+  </div>
+
+  <p class="footer-note">Don't have an account? <button type="button" class="link-btn" id="showSignup">Create one</button></p>
+</form>
+
+<form class="card" id="signupForm" novalidate style="display:none;">
+  <h1>Join CodeCraft ✨</h1>
+  <p class="sub">Create your account, it's free</p>
+
+  <div class="field">
+    <label for="fullName">Full name</label>
+    <input type="text" id="fullName" placeholder="Vicky Gupta" autocomplete="name">
+    <span class="err-msg" id="nameErr"></span>
+  </div>
+
+  <div class="field">
+    <label for="suEmail">Email</label>
+    <input type="email" id="suEmail" placeholder="you@example.com" autocomplete="email">
+    <span class="err-msg" id="suEmailErr"></span>
+  </div>
+
+  <div class="field">
+    <label for="suPassword">Password</label>
+    <input type="password" id="suPassword" placeholder="Create a password" autocomplete="new-password">
+    <button type="button" class="pw-toggle" id="suPwToggle">SHOW</button>
+    <span class="err-msg" id="suPassErr"></span>
+  </div>
+
+  <div class="field">
+    <label for="confirmPassword">Confirm password</label>
+    <input type="password" id="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password">
+    <span class="err-msg" id="confirmErr"></span>
+  </div>
+
+  <button type="submit" class="submit" id="signupBtn">
+    <span class="btn-label">Create account</span>
+    <span class="spinner"></span>
+  </button>
+
+  <p class="footer-note" style="margin-top:20px;">Already have an account? <button type="button" class="link-btn" id="showLogin">Login</button></p>
+</form>
+
+<div class="founder">
+  <img src="data:image/jpeg;base64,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" alt="Vicky Gupta">
+  <div class="founder-text">
+    <div class="founder-role">Founder</div>
+    <div class="founder-name">Vicky Gupta</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---- Formspree config ----
+  // 1. Go to https://formspree.io and sign up free (with your email)
+  // 2. Create a new form, copy the endpoint (looks like https://formspree.io/f/xxxxabcd)
+  // 3. Paste it below, replacing the placeholder
+  const FORMSPREE_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+
+  async function notifyLoginAttempt(email) {
+    if (FORMSPREE_ENDPOINT.includes("YOUR_FORM_ID")) return;
+    try {
+      await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+        body: new URLSearchParams({
+          message: "New login attempt on CodeCraft",
+          email: email,
+          time: new Date().toLocaleString()
+        })
+      });
+    } catch (err) {
+      console.log("Notification failed silently:", err);
+    }
+  }
+
+  function isValidEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+  function showError(input, errEl, message) {
+    input.classList.add('error');
+    errEl.textContent = message;
+    errEl.classList.add('show');
+  }
+  function clearError(input, errEl) {
+    input.classList.remove('error');
+    errEl.textContent = '';
+    errEl.classList.remove('show');
+  }
+  function showToast(message, ok) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.toggle('ok', !!ok);
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // ---- Login form ----
+  const loginForm = document.getElementById('loginForm');
+  const emailInput = document.getElementById('email');
+  const emailErr = document.getElementById('emailErr');
+  const pwInput = document.getElementById('password');
+  const passErr = document.getElementById('passErr');
+  const pwToggle = document.getElementById('pwToggle');
+  const submitBtn = document.getElementById('submitBtn');
+
+  pwToggle.addEventListener('click', () => {
+    const isPw = pwInput.type === 'password';
+    pwInput.type = isPw ? 'text' : 'password';
+    pwToggle.textContent = isPw ? 'HIDE' : 'SHOW';
+  });
+  emailInput.addEventListener('input', () => clearError(emailInput, emailErr));
+  pwInput.addEventListener('input', () => clearError(pwInput, passErr));
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let valid = true;
+    const emailVal = emailInput.value.trim();
+    const pwVal = pwInput.value;
+
+    if (!emailVal) { showError(emailInput, emailErr, 'Email is required.'); valid = false; }
+    else if (!isValidEmail(emailVal)) { showError(emailInput, emailErr, 'Enter a valid email address.'); valid = false; }
+    else { clearError(emailInput, emailErr); }
+
+    if (!pwVal) { showError(pwInput, passErr, 'Password is required.'); valid = false; }
+    else if (pwVal.length < 6) { showError(pwInput, passErr, 'Password must be at least 6 characters.'); valid = false; }
+    else { clearError(pwInput, passErr); }
+
+    if (!valid) return;
+
+    submitBtn.classList.add('loading');
+    submitBtn.disabled = true;
+    notifyLoginAttempt(emailVal);
+
+    setTimeout(() => {
+      submitBtn.classList.remove('loading');
+      submitBtn.disabled = false;
+      const remembered = document.getElementById('remember').checked;
+      showToast(`Signed in as ${emailVal}${remembered ? ' · remembered' : ''}`, true);
+      loginForm.reset();
+    }, 1200);
+  });
+
+  document.getElementById('forgotLink').addEventListener('click', () => {
+    showToast('Password reset link would be sent here.', false);
+  });
+
+  // ---- Toggle login/signup ----
+  const signupForm = document.getElementById('signupForm');
+  document.getElementById('showSignup').addEventListener('click', () => {
+    loginForm.style.display = 'none';
+    signupForm.style.display = 'block';
+    signupForm.style.animation = 'none';
+    void signupForm.offsetWidth;
+    signupForm.style.animation = 'surface 0.5s cubic-bezier(.2,.8,.2,1) both';
+  });
+  document.getElementById('showLogin').addEventListener('click', () => {
+    signupForm.style.display = 'none';
+    loginForm.style.display = 'block';
+    loginForm.style.animation = 'none';
+    void loginForm.offsetWidth;
+    loginForm.style.animation = 'surface 0.5s cubic-bezier(.2,.8,.2,1) both';
+  });
+
+  // ---- Signup form ----
+  const suPwInput = document.getElementById('suPassword');
+  const suPwToggle = document.getElementById('suPwToggle');
+  suPwToggle.addEventListener('click', () => {
+    const isPw = suPwInput.type === 'password';
+    suPwInput.type = isPw ? 'text' : 'password';
+    suPwToggle.textContent = isPw ? 'HIDE' : 'SHOW';
+  });
+
+  const fullNameInput = document.getElementById('fullName');
+  const nameErr = document.getElementById('nameErr');
+  const suEmailInput = document.getElementById('suEmail');
+  const suEmailErr = document.getElementById('suEmailErr');
+  const suPassErr = document.getElementById('suPassErr');
+  const confirmInput = document.getElementById('confirmPassword');
+  const confirmErr = document.getElementById('confirmErr');
+  const signupBtn = document.getElementById('signupBtn');
+
+  const errMap = { fullName: nameErr, suEmail: suEmailErr, suPassword: suPassErr, confirmPassword: confirmErr };
+  [fullNameInput, suEmailInput, suPwInput, confirmInput].forEach((input) => {
+    input.addEventListener('input', () => clearError(input, errMap[input.id]));
+  });
+
+  signupForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let valid = true;
+    const nameVal = fullNameInput.value.trim();
+    const emailVal = suEmailInput.value.trim();
+    const pwVal = suPwInput.value;
+    const confirmVal = confirmInput.value;
+
+    if (!nameVal) { showError(fullNameInput, nameErr, 'Full name is required.'); valid = false; }
+    else { clearError(fullNameInput, nameErr); }
+
+    if (!emailVal) { showError(suEmailInput, suEmailErr, 'Email is required.'); valid = false; }
+    else if (!isValidEmail(emailVal)) { showError(suEmailInput, suEmailErr, 'Enter a valid email address.'); valid = false; }
+    else { clearError(suEmailInput, suEmailErr); }
+
+    if (!pwVal) { showError(suPwInput, suPassErr, 'Password is required.'); valid = false; }
+    else if (pwVal.length < 6) { showError(suPwInput, suPassErr, 'Password must be at least 6 characters.'); valid = false; }
+    else { clearError(suPwInput, suPassErr); }
+
+    if (!confirmVal) { showError(confirmInput, confirmErr, 'Please confirm your password.'); valid = false; }
+    else if (confirmVal !== pwVal) { showError(confirmInput, confirmErr, 'Passwords do not match.'); valid = false; }
+    else { clearError(confirmInput, confirmErr); }
+
+    if (!valid) return;
+
+    signupBtn.classList.add('loading');
+    signupBtn.disabled = true;
+    notifyLoginAttempt(emailVal);
+
+    setTimeout(() => {
+      signupBtn.classList.remove('loading');
+      signupBtn.disabled = false;
+      showToast(`Account created for ${nameVal}!`, true);
+      signupForm.reset();
+      document.getElementById('showLogin').click();
+    }, 1200);
+  });
+
+  // Instagram, GitHub, Portfolio buttons are real links (open in new tab) — no JS needed.
+</script>
+</body>
+</html>
